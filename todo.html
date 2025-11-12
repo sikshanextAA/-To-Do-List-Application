@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(to right, #6dd5ed, #2193b0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        #task-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        #add-task-btn {
+            padding: 10px 20px;
+            border: none;
+            background-color: #2193b0;
+            color: white;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #add-task-btn:hover {
+            background-color: #1c7a91;
+        }
+        #task-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 1.1em;
+        }
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        .task-item.completed span {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+        .task-item input[type="checkbox"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .task-item span {
+            flex-grow: 1;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff4d4d;
+            font-size: 1.4em;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+        .task-item:hover .delete-btn {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My To-Do List</h1>
+        <div class="input-section">
+            <input type="text" id="task-input" placeholder="Add a new task...">
+            <button id="add-task-btn">Add</button>
+        </div>
+        <ul id="task-list">
+            <!-- Tasks will be dynamically added here -->
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const taskInput = document.getElementById('task-input');
+            const addTaskBtn = document.getElementById('add-task-btn');
+            const taskList = document.getElementById('task-list');
+
+            // Load tasks from localStorage or initialize an empty array
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+            // Function to save tasks and re-render the list
+            const saveAndRender = () => {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                renderTasks();
+            };
+            
+            // Function to render tasks to the DOM
+            const renderTasks = () => {
+                taskList.innerHTML = ''; // Clear existing list
+                tasks.forEach((task, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'task-item';
+                    if (task.completed) {
+                        li.classList.add('completed');
+                    }
+                    
+                    li.innerHTML = `
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} data-index="${index}">
+                        <span>${task.text}</span>
+                        <button class="delete-btn" data-index="${index}">&times;</button>
+                    `;
+                    taskList.appendChild(li);
+                });
+            };
+
+            // Function to add a new task
+            const addTask = () => {
+                const taskText = taskInput.value.trim();
+                if (taskText !== '') {
+                    tasks.push({ text: taskText, completed: false });
+                    taskInput.value = '';
+                    saveAndRender();
+                }
+            };
+            
+            // Add task when button is clicked
+            addTaskBtn.addEventListener('click', addTask);
+            
+            // Add task when 'Enter' key is pressed
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+
+            // Handle clicks on checkboxes and delete buttons using event delegation
+            taskList.addEventListener('click', (e) => {
+                const index = e.target.dataset.index;
+                
+                // If a checkbox was clicked
+                if (e.target.type === 'checkbox') {
+                    tasks[index].completed = e.target.checked;
+                    saveAndRender();
+                }
+
+                // If a delete button was clicked
+                if (e.target.classList.contains('delete-btn')) {
+                    tasks.splice(index, 1); // Remove the task from the array
+                    saveAndRender();
+                }
+            });
+            
+            // Initial render on page load
+            renderTasks();
+        });
+    </script>
+</body>
+</html>
